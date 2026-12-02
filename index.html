@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Campus WorkVibeSilvia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  :root{--rojo:#2A0E11;--rosa:#F6DADC;--fondo:#FFF9F9;--blanco:#FFFFFF;--texto:#2A0E11;--suave:#5A3A3E}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+  body{margin:0;background:var(--fondo);color:var(--texto);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .wrap{max-width:880px;margin:0 auto}
+  h1,h2,h3,h4{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.2;margin:0 0 10px}
+  h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.02em;margin-top:28px}
+  h2{font-size:clamp(22px,3.5vw,30px);margin-top:4px}
+  h3{font-size:19px;margin-top:6px}
+  h4{font-size:15px;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em;color:var(--suave)}
+  p{margin:0 0 12px}
+  .muted{color:var(--suave);font-size:15px}
+  em.acento{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;color:var(--rojo);font-size:1.08em;background:linear-gradient(transparent 58%,#F6DADC 58%);padding:0 .08em}
+  .marca{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:18px;margin-top:20px}
+  .marca em{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-style:italic}
+  .card{background:var(--blanco);border-radius:22px;padding:clamp(20px,4vw,36px);margin:16px 0}
+  .aviso{background:var(--rosa);border-radius:16px;padding:14px 16px;margin:12px 0;font-size:16px}
+  .error{background:#F6DADC;color:#7A1020;border-radius:16px;padding:12px 16px;margin:12px 0;font-size:16px;font-weight:600}
+  label{display:block;font-weight:600;font-size:16px;margin:12px 0 6px}
+  input[type=email],input[type=password],select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid transparent;background:var(--rosa);color:var(--texto);min-width:0}
+  textarea{min-height:110px;resize:vertical}
+  fieldset{border:0;padding:0;margin:0 0 22px;min-width:0}
+  legend{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:18px;padding:0;margin-bottom:8px;max-width:100%}
+  .opc{display:flex;gap:12px;align-items:flex-start;margin:8px 0;font-size:16px}
+  .opc input{accent-color:var(--rojo);width:20px;height:20px;margin-top:3px;flex:0 0 auto}
+  .opc label{font-weight:400;margin:0}
+  .btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:999px;padding:12px 24px;min-height:44px;cursor:pointer;background:var(--rojo);color:var(--rosa);display:inline-block;margin-top:10px}
+  .btn.sec{background:transparent;color:var(--rojo);border:2px solid var(--rojo)}
+  .btn.peligro{background:#7A1020;color:#fff}
+  .btn:disabled{opacity:.5;cursor:default}
+  .acciones{display:flex;flex-wrap:wrap;gap:10px}
+  :focus-visible{outline:3px solid var(--rojo);outline-offset:3px;border-radius:6px}
+  .barra{height:14px;background:var(--rosa);border-radius:999px;overflow:hidden;margin:8px 0}
+  .barra span{display:block;height:100%;background:var(--rojo)}
+  details.modulo{background:var(--blanco);border-radius:18px;margin:12px 0;border:2px solid var(--rosa)}
+  details.modulo[open]{border-color:var(--rojo)}
+  details.modulo > summary{list-style:none;cursor:pointer;padding:16px 20px;min-height:44px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center}
+  details.modulo > summary::-webkit-details-marker{display:none}
+  details.modulo > summary .fase{grid-column:1/-1;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--suave)}
+  details.modulo > summary .tit{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:19px;line-height:1.25}
+  details.modulo > summary .mas{font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+  .cuerpo{padding:0 20px 20px}
+  .cuerpo select{max-width:260px}
+  .card.granate{background:var(--rojo);color:var(--rosa)}
+  .card.granate *{color:var(--rosa)}
+  .card.granate em.acento,.card.rosa em.acento{background:none;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .card.granate input:not([type=checkbox]),.card.granate select,.card.granate textarea{color:var(--texto)}
+  .card.granate .opc input{accent-color:var(--rosa)}
+  .card.granate .btn{background:var(--rosa);color:var(--rojo)}
+  .card.granate .btn.sec{background:transparent;color:var(--rosa);border-color:var(--rosa)}
+  .card.granate .barra{background:var(--fondo)}
+  .card.granate .barra span{background:var(--rosa)}
+  .card.granate .aviso,.card.granate .error{color:var(--texto)}
+  .card.rosa{background:var(--rosa)}
+  .card.rosa select,.card.rosa textarea,.card.rosa input:not([type=checkbox]){background:var(--blanco)}
+  details.modulo.rosa{background:var(--rosa)}
+  details.modulo.rosa .cuerpo select,details.modulo.rosa .cuerpo textarea{background:var(--blanco)}
+  .pie{font-size:14px;color:var(--suave);margin-top:28px}
+  .tabla-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #F6DADC;vertical-align:top}
+  th{font-weight:700;color:var(--suave)}
+  .bloques{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  .bloque{background:var(--rosa);border-radius:18px;padding:18px}
+  @media (max-width:640px){.bloques{grid-template-columns:1fr}}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="marca">Campus <em>WorkVibeSilvia</em></div>
+  <main id="app"><p class="muted" role="status">Cargando…</p></main>
+  <p class="pie">Academia WorkVibeSilvia · Tus datos solo los ven tú y Silvia. <span id="salir"></span></p>
+</div>
+
+<!-- Plantilla de la auditoría (estática). Se muestra solo a la alumna que aún no la ha completado. -->
+<template id="tpl-auditoria">
+  <h1>Tu <em class="acento">auditoría</em> laboral</h1>
+  <p>Antes de abrir tus módulos necesito entender tu punto de partida: qué traes contigo, qué te frena, qué fortalezas tienes y qué quieres conseguir. Dura entre 30 y 40 minutos.</p>
+  <p class="muted">Puedes parar y volver más tarde: tus respuestas se guardan al enviar la auditoría. Hasta completarla, la academia permanece cerrada.</p>
+
+  <form id="formAud" novalidate>
+  <section class="card" aria-labelledby="p1">
+    <h2 id="p1">Parte 1 · <em class="acento">Situación</em> y objetivo</h2>
+      <fieldset>
+        <legend>1. ¿Cuál es tu situación laboral hoy?</legend>
+        <label for="a-situacion" class="sr">Situación laboral</label>
+        <select id="a-situacion" name="situacion" required>
+          <option value="">Elige una opción</option>
+          <option value="trabajando">Trabajo, pero necesito un cambio</option>
+          <option value="busqueda">Busco trabajo activamente y no obtengo resultados</option>
+          <option value="reciente">Acabo de titularme o tengo poca experiencia</option>
+          <option value="explorando">Exploro opciones sin prisa</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>2. ¿Cuál es tu sector de origen y el sector al que quieres ir?</legend>
+        <label for="a-sectores">Sector de origen y de destino</label>
+        <textarea id="a-sectores" name="sectores" placeholder="Por ejemplo: vengo de hostelería y quiero trabajar en administración o en formación."></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>3. ¿Qué objetivo tienes a 6 o 12 meses?</legend>
+        <label for="a-objetivo">Objetivo a 6 o 12 meses</label>
+        <textarea id="a-objetivo" name="objetivo" placeholder="Escríbelo con tus palabras, aunque todavía no esté claro."></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>4. ¿Cuánto tiempo puedes dedicar por semana?</legend>
+        <label for="a-tiempo">Tiempo semanal</label>
+        <select id="a-tiempo" name="tiempo" required>
+          <option value="">Elige una opción</option>
+          <option value="lt5">0–4 horas</option>
+          <option value="5-10">5–10 horas</option>
+          <option value="gt10">Más de 10 horas</option>
+        </select>
+      </fieldset>
+
+  </section>
+  <section class="card granate" aria-labelledby="p2">
+    <h2 id="p2">Parte 2 · <em class="acento">Trayectoria</em> y competencias</h2>
+      <fieldset>
+        <legend>5. Tu formación más relevante para tu objetivo</legend>
+        <label for="a-formacion">Formación relevante</label>
+        <textarea id="a-formacion" name="formacion" placeholder="Titulaciones, másteres, cursos y certificaciones que te sirvan de verdad."></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>6. Tu experiencia más relevante, con un logro concreto</legend>
+        <label for="a-logro">Logro concreto</label>
+        <textarea id="a-logro" name="logro" placeholder="Qué hacías, qué resultado conseguiste y cómo lo sabes (un número, una mejora, un reconocimiento)."></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>7. ¿Qué competencias técnicas dominas y cuáles te gustaría demostrar?</legend>
+        <label for="a-tecnicas">Competencias técnicas</label>
+        <textarea id="a-tecnicas" name="tecnicas" placeholder="Herramientas, idiomas, procesos, normativa, software…"></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>8. ¿Qué habilidades blandas te reconocen los demás? Puedes marcar varias.</legend>
+        <div class="opc"><input type="checkbox" name="blandas" value="comunicacion" id="b1"><label for="b1">Comunicación clara</label></div>
+        <div class="opc"><input type="checkbox" name="blandas" value="trabajo-equipo" id="b2"><label for="b2">Trabajo en equipo</label></div>
+        <div class="opc"><input type="checkbox" name="blandas" value="autonomia" id="b3"><label for="b3">Autonomía y organización</label></div>
+        <div class="opc"><input type="checkbox" name="blandas" value="adaptacion" id="b4"><label for="b4">Adaptación al cambio</label></div>
+        <div class="opc"><input type="checkbox" name="blandas" value="liderazgo" id="b5"><label for="b5">Liderazgo o coordinación</label></div>
+        <div class="opc"><input type="checkbox" name="blandas" value="resolucion" id="b6"><label for="b6">Resolución de problemas</label></div>
+      </fieldset>
+
+  </section>
+  <section class="card" aria-labelledby="p3">
+    <h2 id="p3">Parte 3 · <em class="acento">Herramientas</em> y búsqueda</h2>
+      <fieldset>
+        <legend>9. Tu currículum</legend>
+        <label for="a-cv">Estado de tu CV</label>
+        <select id="a-cv" name="cv" required>
+          <option value="">Elige una opción</option>
+          <option value="no">No tengo CV actualizado</option>
+          <option value="generico">Tengo un CV, pero es el mismo para todo</option>
+          <option value="adaptado">Lo adapto a cada oferta, pero no siempre mido resultados</option>
+          <option value="resultados">Está orientado a resultados y lo adapto a cada oferta</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>10. Tu perfil de LinkedIn</legend>
+        <label for="a-linkedin">Estado de tu LinkedIn</label>
+        <select id="a-linkedin" name="linkedin" required>
+          <option value="">Elige una opción</option>
+          <option value="no">No tengo perfil o no lo uso</option>
+          <option value="basico">Tengo perfil, pero no está actualizado</option>
+          <option value="actualizado">Está actualizado, pero no genera conversaciones</option>
+          <option value="estrategico">Lo uso de forma estratégica para tu objetivo</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>11. Tu red de contactos profesionales</legend>
+        <label for="a-red">Red de contactos</label>
+        <select id="a-red" name="red" required>
+          <option value="">Elige una opción</option>
+          <option value="escasa">Tengo pocos contactos y no los activo</option>
+          <option value="media">Tengo contactos, pero no les pido nada</option>
+          <option value="activa">Hablo con mi red con regularidad</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>12. ¿Cómo buscas trabajo hoy?</legend>
+        <label for="a-busqueda">Forma de búsqueda</label>
+        <select id="a-busqueda" name="busqueda" required>
+          <option value="">Elige una opción</option>
+          <option value="no">Todavía no busco</option>
+          <option value="portales">Solo portales de empleo</option>
+          <option value="varios">Portales, redes y contactos, sin un plan</option>
+          <option value="plan">Con un plan semanal y seguimiento</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>13. ¿Cómo te preparas para una entrevista?</legend>
+        <label for="a-entrevista">Preparación de entrevistas</label>
+        <select id="a-entrevista" name="entrevista" required>
+          <option value="">Elige una opción</option>
+          <option value="no">No me preparo</option>
+          <option value="intuicion">Me preparo a la intuición, sin ensayar</option>
+          <option value="respuestas">Repaso respuestas típicas</option>
+          <option value="historias">Tengo historias de logro y las ensayo</option>
+        </select>
+      </fieldset>
+
+  </section>
+  <section class="card rosa" aria-labelledby="p4">
+    <h2 id="p4">Parte 4 · <em class="acento">Forma</em> de aprender y bloqueos</h2>
+      <fieldset>
+        <legend>14. ¿Cómo aprendes mejor?</legend>
+        <label for="a-aprender">Forma de aprender</label>
+        <select id="a-aprender" name="aprender" required>
+          <option value="">Elige una opción</option>
+          <option value="practica">Haciendo y probando</option>
+          <option value="leer">Leyendo y revisando con calma</option>
+          <option value="escuchar">Escuchando y hablando con otros</option>
+          <option value="mixto">Combinando varias formas</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>15. ¿Qué te motiva más en tu trabajo?</legend>
+        <label for="a-motivacion">Motivación principal</label>
+        <select id="a-motivacion" name="motivacion" required>
+          <option value="">Elige una opción</option>
+          <option value="estabilidad">Estabilidad y seguridad</option>
+          <option value="crecimiento">Crecer y aprender</option>
+          <option value="impacto">Impacto y propósito</option>
+          <option value="autonomia">Autonomía y flexibilidad</option>
+          <option value="reconocimiento">Reconocimiento y ser valorada o valorado</option>
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>16. ¿Qué te frena más ahora mismo? Puedes marcar varias.</legend>
+        <div class="opc"><input type="checkbox" name="bloqueos" value="claridad" id="k1"><label for="k1">No tengo clara la dirección</label></div>
+        <div class="opc"><input type="checkbox" name="bloqueos" value="confianza" id="k2"><label for="k2">Me cuesta confiar en mis propias competencias</label></div>
+        <div class="opc"><input type="checkbox" name="bloqueos" value="ansiedad" id="k3"><label for="k3">Ansiedad ante entrevistas o evaluaciones</label></div>
+        <div class="opc"><input type="checkbox" name="bloqueos" value="tiempo" id="k4"><label for="k4">Falta de tiempo o de energía</label></div>
+        <div class="opc"><input type="checkbox" name="bloqueos" value="rechazo" id="k5"><label for="k5">Desgaste tras muchos rechazos</label></div>
+        <div class="opc"><input type="checkbox" name="bloqueos" value="metodo" id="k6"><label for="k6">No sé por dónde empezar ni qué priorizar</label></div>
+      </fieldset>
+      <fieldset>
+        <legend>17. ¿Qué has probado que ya te ha funcionado?</legend>
+        <label for="a-funciona">Lo que ya te funciona</label>
+        <textarea id="a-funciona" name="funciona" placeholder="Una estrategia, un hábito, una persona que te haya ayudado…"></textarea>
+      </fieldset>
+
+  </section>
+  <div class="acciones">
+    <button class="btn" type="submit">Enviar mi auditoría</button>
+  </div>
+  <p id="avisoAud" class="aviso" role="status" aria-live="polite"></p>
+  </form>
+</template>
+
+<script>
+(function(){
+  var SUPABASE_URL='https://iuwfsqxskykphtsnxecu.supabase.co';
+  var SUPABASE_KEY='sb_publishable_P2RNFlumUYlkm6BDmvk5gA_Ud3MuJpb';
+  var TOTAL_MODULOS=23;
+  var CONSENT_VERSION='2026-12-v1';
+  var TEXTOS={
+    tratamiento:'Acepto que Academia WorkVibeSilvia trate mis datos (correo, nombre, respuestas de la auditoría, progreso y entregables) para prestarme el servicio de la academia durante 30 días.',
+    datos_sensibles:'Acepto que se traten datos sobre mi situación personal y emocional que comparto en la auditoría (por ejemplo, bloqueos o ansiedad ante entrevistas) para adaptar mi recorrido. Puedo retirar este consentimiento en cualquier momento.',
+    agregados:'Acepto que, al cerrar mi academia, mis datos se conviertan en cifras anónimas, sin nombre ni respuestas, para mejorar la academia. (Opcional)'
+  };
+  var ARQ={
+    trabajando:{n:'Cambio de rumbo',mods:[4,5,6,7,8,9,16,17],txt:'Tienes trabajo, pero necesitas un cambio. Priorizamos el diagnóstico de tu situación actual y la preparación de tu siguiente paso.'},
+    busqueda:{n:'Búsqueda sin respuesta',mods:[7,8,9,10,11,17,18,19],txt:'Buscas y no obtienes resultados. Lo primero es revisar tu CV, tu LinkedIn y tu método de búsqueda antes de seguir aplicando.'},
+    reciente:{n:'Primer paso',mods:[1,7,9,12,13,14,17,18],txt:'Acabas de titularte o tienes poca experiencia. Trabajamos tu inventario de logros y las herramientas básicas de entrada al mercado.'},
+    explorando:{n:'Sin prisa',mods:[2,3,4,12,13,14,16],txt:'Quieres explorar opciones sin urgencia. Priorizamos la claridad de dirección antes de pasar a la acción.'}
+  };
+  var BASE=[0,1,2,3];
+
+  var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  var app=document.getElementById('app');
+  var salir=document.getElementById('salir');
+
+  function el(tag,attrs,children){
+    var e=document.createElement(tag);
+    if(attrs) Object.keys(attrs).forEach(function(k){
+      if(k==='text') e.textContent=attrs[k];
+      else if(k==='html') e.innerHTML=attrs[k];
+      else if(k.indexOf('on')===0) e.addEventListener(k.slice(2),attrs[k]);
+      else if(attrs[k]===true) e.setAttribute(k,'');
+      else if(attrs[k]!==false && attrs[k]!=null) e.setAttribute(k,attrs[k]);
+    });
+    (children||[]).forEach(function(c){ if(c) e.appendChild(c); });
+    return e;
+  }
+  function pantalla(nodos){ app.innerHTML=''; nodos.forEach(function(n){ app.appendChild(n); }); }
+  function error(msg){ return el('div',{class:'error',role:'alert',text:msg}); }
+  function diasRestantes(fecha){ return Math.max(0,Math.ceil((new Date(fecha)-new Date())/86400000)); }
+  function esHttps(u){ return typeof u==='string' && /^https:\/\//.test(u); }
+  // Convierte el texto de la ficha (títulos, listas, tablas y negritas) en nodos del DOM.
+  // Nunca se usa innerHTML con contenido de la base de datos.
+  function md(texto){
+    var out=document.createDocumentFragment();
+    var lineas=(texto||'').split('\n');
+    var i=0;
+    function inline(p,txt){
+      txt.split('**').forEach(function(s,k){
+        if(!s) return;
+        if(k%2) p.appendChild(el('strong',{text:s})); else p.appendChild(document.createTextNode(s));
+      });
+    }
+    while(i<lineas.length){
+      var l=lineas[i];
+      if(/^\s*$/.test(l)){ i++; continue; }
+      if(/^##\s/.test(l)){ out.appendChild(el('h3',{text:l.replace(/^##\s/,'')})); i++; continue; }
+      if(/^#\s/.test(l)){ out.appendChild(el('h3',{text:l.replace(/^#\s/,'')})); i++; continue; }
+      if(/^\|/.test(l)){
+        var filas=[];
+        while(i<lineas.length && /^\|/.test(lineas[i])){ filas.push(lineas[i]); i++; }
+        var celdas=filas.filter(function(f){ return !/^\|[-\s|:]+\|?$/.test(f); })
+          .map(function(f){ return f.replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(c){ return c.trim(); }); });
+        var tabla=el('table',{});
+        var thead=el('thead'), tr0=el('tr');
+        (celdas[0]||[]).forEach(function(c){ tr0.appendChild(el('th',{scope:'col',text:c})); });
+        thead.appendChild(tr0); tabla.appendChild(thead);
+        var tb=el('tbody');
+        celdas.slice(1).forEach(function(r){ var tr=el('tr'); r.forEach(function(c){ tr.appendChild(el('td',{text:c})); }); tb.appendChild(tr); });
+        tabla.appendChild(tb);
+        out.appendChild(el('div',{class:'tabla-wrap'},[tabla]));
+        continue;
+      }
+      if(/^- /.test(l)){
+        var ul=el('ul');
+        while(i<lineas.length && /^- /.test(lineas[i])){ var li=el('li'); inline(li,lineas[i].slice(2)); ul.appendChild(li); i++; }
+        out.appendChild(ul); continue;
+      }
+      if(/^\d+\.\s/.test(l)){
+        var ol=el('ol');
+        while(i<lineas.length && /^\d+\.\s/.test(lineas[i])){ var li2=el('li'); inline(li2,lineas[i].replace(/^\d+\.\s/,'')); ol.appendChild(li2); i++; }
+        out.appendChild(ol); continue;
+      }
+      var p=el('p'); inline(p,l); out.appendChild(p); i++;
+    }
+    return out;
+  }
+  function descargar(nombre,obj){
+    var blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+    var a=el('a',{href:URL.createObjectURL(blob),download:nombre});
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function setSalir(){
+    salir.innerHTML='';
+    salir.appendChild(el('button',{class:'btn sec',text:'Salir',onclick:function(){ sb.auth.signOut().then(function(){ pantallaLogin(); }); }}));
+  }
+
+  // ---------- Entrada ----------
+  function pantallaLogin(msg){
+    var email=el('input',{type:'email',id:'l-email',autocomplete:'username',required:true});
+    var clave=el('input',{type:'password',id:'l-clave',autocomplete:'current-password',required:true});
+    var boton=el('button',{class:'btn',type:'submit',text:'Entrar'});
+    var form=el('form',{onsubmit:function(e){
+      e.preventDefault(); boton.disabled=true;
+      sb.auth.signInWithPassword({email:email.value.trim(),password:clave.value}).then(function(r){
+        boton.disabled=false;
+        if(r.error){ pantallaLogin('No hemos podido entrar. Revisa el correo y la contraseña.'); return; }
+        arrancar();
+      });
+    }},[
+      el('label',{for:'l-email',text:'Correo electrónico'}), email,
+      el('label',{for:'l-clave',text:'Contraseña'}), clave,
+      el('div',{class:'acciones'},[boton])
+    ]);
+    pantalla([
+      el('h1',{html:'Entra en tu <em class="acento">academia</em>'}),
+      el('section',{class:'card'},[
+        el('p',{text:'Usa el correo que indicaste y la contraseña que te ha dado Silvia. En tu primer acceso te pediremos cambiarla.'}),
+        msg?error(msg):null, form
+      ])
+    ]);
+    salir.innerHTML='';
+  }
+
+  // ---------- Cambio de contraseña obligatorio ----------
+  function pantallaClave(perfil){
+    var nueva=el('input',{type:'password',id:'n-clave',autocomplete:'new-password',required:true});
+    var repite=el('input',{type:'password',id:'n-repite',autocomplete:'new-password',required:true});
+    var boton=el('button',{class:'btn',type:'submit',text:'Guardar y continuar'});
+    var aviso=el('div',{role:'status'});
+    var form=el('form',{onsubmit:function(e){
+      e.preventDefault();
+      var v=nueva.value;
+      var nombre=(perfil.nombre||'').toLowerCase();
+      var fallo=null;
+      if(v.length<10) fallo='La contraseña debe tener al menos 10 caracteres.';
+      else if(v!==repite.value) fallo='Las dos contraseñas no coinciden.';
+      else if(nombre && nombre.length>2 && v.toLowerCase().indexOf(nombre)>-1) fallo='La contraseña no puede contener tu nombre.';
+      else if(/\d{4}/.test(v) && /(19|20)\d{2}/.test(v)) fallo='Evita incluir años o fechas en la contraseña.';
+      if(fallo){ aviso.innerHTML=''; aviso.appendChild(error(fallo)); return; }
+      boton.disabled=true;
+      sb.auth.updateUser({password:v}).then(function(r){
+        if(r.error){ boton.disabled=false; aviso.innerHTML=''; aviso.appendChild(error('No se ha podido cambiar la contraseña. Inténtalo de nuevo.')); return; }
+        sb.from('profiles').update({debe_cambiar_clave:false}).eq('id',perfil.id).then(function(){ arrancar(); });
+      });
+    }},[
+      el('label',{for:'n-clave',text:'Nueva contraseña (mínimo 10 caracteres)'}), nueva,
+      el('label',{for:'n-repite',text:'Repítela'}), repite,
+      aviso,
+      el('div',{class:'acciones'},[boton])
+    ]);
+    pantalla([el('h1',{html:'Elige tu <em class="acento">contraseña</em>'}), el('section',{class:'card'},[el('p',{text:'Por seguridad, tu contraseña inicial tiene que cambiarse ahora. Solo tú la conocerás.'}), form])]);
+  }
+
+  // ---------- Consentimiento ----------
+  function pantallaConsentimiento(perfil){
+    var inputs={};
+    var lista=['tratamiento','datos_sensibles','agregados'].map(function(t){
+      var c=el('input',{type:'checkbox',id:'c-'+t});
+      inputs[t]=c;
+      return el('div',{class:'opc'},[c,el('label',{for:'c-'+t,text:TEXTOS[t]})]);
+    });
+    var msg=el('div',{role:'status'});
+    var boton=el('button',{class:'btn',type:'button',text:'Continuar',onclick:function(){
+      if(!inputs.tratamiento.checked||!inputs.datos_sensibles.checked){
+        msg.innerHTML=''; msg.appendChild(error('Para usar la academia necesitamos que aceptes los dos primeros consentimientos. El tercero es opcional.')); return;
+      }
+      boton.disabled=true;
+      var filas=['tratamiento','datos_sensibles','agregados'].map(function(t){
+        return {user_id:perfil.id,tipo:t,version:CONSENT_VERSION,aceptado:inputs[t].checked};
+      });
+      sb.from('consentimientos').insert(filas).then(function(r){
+        if(r.error){ boton.disabled=false; msg.innerHTML=''; msg.appendChild(error('No se han podido guardar tus respuestas. Inténtalo de nuevo.')); return; }
+        arrancar();
+      });
+    }});
+    pantalla([el('h1',{html:'Antes de <em class="acento">empezar</em>'}),
+      el('section',{class:'card'},[
+        el('p',{text:'Tus datos se usan solo para tu academia y tienen fecha de cierre. Puedes exportarlos antes de que se cierre el acceso y pedir su borrado.'}),
+        el('div',{}, lista), msg, el('div',{class:'acciones'},[boton])
+      ])
+    ]);
+  }
+
+  // ---------- Auditoría (paso obligatorio) ----------
+  function pantallaAuditoria(perfil){
+    var fragmento=document.getElementById('tpl-auditoria').content.cloneNode(true);
+    var contenedor=el('div',{});
+    contenedor.appendChild(fragmento);
+    pantalla([contenedor]);
+    setSalir();
+    var form=document.getElementById('formAud');
+    var aviso=document.getElementById('avisoAud');
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var f=form.elements, faltan=[];
+      ['situacion','tiempo','cv','linkedin','red','busqueda','entrevista','aprender','motivacion'].forEach(function(n){
+        if(!f[n].value) faltan.push(n);
+      });
+      if(faltan.length){
+        aviso.textContent='Responde todas las preguntas con lista para poder calcular tu punto de partida. Te faltan '+faltan.length+'.';
+        f[faltan[0]].focus();
+        return;
+      }
+      aviso.textContent='Guardando tu auditoría…';
+      var a=ARQ[f.situacion.value];
+      var mods=BASE.concat(a.mods).filter(function(v,i,arr){ return arr.indexOf(v)===i; }).sort(function(x,y){return x-y;});
+      var bloqueos=[].slice.call(form.querySelectorAll('input[name=bloqueos]:checked')).map(function(c){return c.value;});
+      var blandas=[].slice.call(form.querySelectorAll('input[name=blandas]:checked')).map(function(c){return c.value;});
+      // (las respuestas se recogen tal cual del formulario)
+      var respuestas={
+        situacion:f.situacion.value, sectores:f.sectores.value.trim(), objetivo:f.objetivo.value.trim(),
+        tiempo:f.tiempo.value, formacion:f.formacion.value.trim(), logro:f.logro.value.trim(),
+        tecnicas:f.tecnicas.value.trim(), blandas:blandas, cv:f.cv.value, linkedin:f.linkedin.value,
+        red:f.red.value, busqueda:f.busqueda.value, entrevista:f.entrevista.value,
+        aprender:f.aprender.value, motivacion:f.motivacion.value, bloqueos:bloqueos,
+        funciona:f.funciona.value.trim(), ruta:mods
+      };
+      sb.from('auditorias').upsert({user_id:perfil.id,respuestas:respuestas,arquetipo:a.n,updated_at:new Date().toISOString()}).then(function(r){
+        if(r.error){ aviso.innerHTML=''; aviso.appendChild(error('No se ha podido guardar tu auditoría. Revisa la conexión e inténtalo de nuevo.')); return; }
+        // El módulo 0 queda hecho al completar la auditoría
+        sb.from('progreso').upsert({user_id:perfil.id,modulo:0,estado:'hecho',updated_at:new Date().toISOString()}).then(function(){
+          mostrarResultadoAuditoria(a, mods);
+        });
+      });
+    });
+  }
+
+  function mostrarResultadoAuditoria(a, mods){
+    sb.from('modulos_contenido').select('n,t').in('n',mods).order('n').then(function(r){
+      var lista=el('ul',{});
+      (r.data||[]).forEach(function(m){ lista.appendChild(el('li',{text:m.n+'. '+m.t})); });
+      pantalla([
+        el('h1',{html:'Tu <em class="acento">punto de partida</em>'}),
+        el('section',{class:'card granate'},[
+          el('p',{html:'Arquetipo: <strong></strong>'}),
+          el('p',{text:a.txt}),
+          el('h3',{text:'Tu ruta propuesta'}),
+          lista,
+          el('p',{text:'Este resultado es orientativo hasta que Silvia lo revise contigo.'}),
+          el('div',{class:'acciones'},[el('button',{class:'btn',text:'Entrar en mis módulos',onclick:function(){ arrancar(); }})])
+        ])
+      ]);
+      app.querySelector('strong').textContent=a.n;
+      app.querySelector('h1').focus && app.querySelector('h1').setAttribute('tabindex','-1');
+      app.querySelector('h1').focus();
+    });
+  }
+
+  // ---------- Espacio de la alumna (tras la auditoría) ----------
+  function pantallaAlumna(perfil, progreso, entregables, contenido){
+    var hechos=progreso.filter(function(p){return p.estado==='hecho';}).length;
+    var dias=diasRestantes(perfil.acceso_hasta);
+    var cerrado = perfil.estado!=='activa' || new Date(perfil.acceso_hasta)<=new Date();
+    var barra=el('span',{style:'width:'+Math.round(hechos/TOTAL_MODULOS*100)+'%'});
+    var resumen=el('p',{class:'muted',text:hechos+' de '+TOTAL_MODULOS+' módulos completados'});
+    var nodos=[
+      el('h1',{html:'Hola, <em class="acento">'+(perfil.nombre||'bienvenida')+'</em>'}),
+      el('section',{class:'card granate', 'aria-labelledby':'avance'},[
+        el('h2',{id:'avance',text:'Tu avance'}),
+        el('p',{text: cerrado ? 'Tu acceso a la academia ha finalizado. Puedes exportar tus datos desde aquí.' : 'Te quedan '+dias+' días de academia.'}),
+        el('div',{class:'barra',role:'img','aria-label':hechos+' de '+TOTAL_MODULOS+' módulos completados'},[barra]),
+        resumen
+      ])
+    ];
+    if(!cerrado){
+      var lista=el('section',{class:'card','aria-labelledby':'mods'},[
+        el('h2',{id:'mods',text:'Tus módulos'}),
+        el('p',{class:'muted',text:'Pulsa "Mostrar más" en un módulo para ver su contenido. Tu estado y tu entregable se guardan automáticamente.'})
+      ]);
+      contenido.forEach(function(m){
+        var p=progreso.find(function(x){return x.modulo===m.n;})||{estado:'pendiente'};
+        var e=entregables.find(function(x){return x.modulo===m.n;});
+        var mas=el('span',{class:'mas',text:'Mostrar más'});
+        var det=el('details',{class:'modulo'+(m.n%2?' rosa':''),id:'m'+m.n});
+        det.appendChild(el('summary',{},[
+          el('span',{class:'fase',text:'Módulo '+m.n+' · '+m.fase}),
+          el('span',{class:'tit',text:m.t}),
+          mas
+        ]));
+        det.addEventListener('toggle',function(){ mas.textContent=det.open?'Mostrar menos':'Mostrar más'; });
+
+        var cuerpo=el('div',{class:'cuerpo'});
+        cuerpo.appendChild(el('p',{text:m.obj||''}));
+        cuerpo.appendChild(el('p',{class:'muted',text:m.tiempo||''}));
+        if(m.ficha){
+          cuerpo.appendChild(md(m.ficha));
+        } else {
+          cuerpo.appendChild(el('h4',{text:'Ejercicios'}));
+          cuerpo.appendChild(el('p',{text:m.ej||'Próximamente.'}));
+        }
+        if(m.video_url && esHttps(m.video_url)){
+          cuerpo.appendChild(el('h4',{text:'Vídeo'}));
+          cuerpo.appendChild(el('p',{},[el('a',{href:m.video_url,target:'_blank',rel:'noopener',text:'Ver el vídeo del módulo (se abre en otra pestaña)'})]));
+        }
+        if(m.recursos && m.recursos.length){
+          cuerpo.appendChild(el('h4',{text:'Recursos'}));
+          var ul=el('ul',{});
+          m.recursos.forEach(function(r){
+            if(!r || !esHttps(r.url)) return;
+            ul.appendChild(el('li',{},[el('a',{href:r.url,target:'_blank',rel:'noopener',text:r.nombre||'Recurso'})]));
+          });
+          cuerpo.appendChild(ul);
+        }
+
+        var selId='est-'+m.n, txtId='ent-'+m.n;
+        var sel=el('select',{id:selId,onchange:function(){
+          sb.from('progreso').upsert({user_id:perfil.id,modulo:m.n,estado:sel.value,updated_at:new Date().toISOString()}).then(function(r){
+            if(r.error){ resumen.textContent='No se ha guardado el estado. Revisa la conexión.'; return; }
+            p.estado=sel.value;
+            var nuevos=progreso.filter(function(x){return x.estado==='hecho';}).length;
+            resumen.textContent=nuevos+' de '+TOTAL_MODULOS+' módulos completados';
+            barra.style.width=Math.round(nuevos/TOTAL_MODULOS*100)+'%';
+          });
+        }},[
+          el('option',{value:'pendiente',text:'Pendiente',selected:p.estado==='pendiente'}),
+          el('option',{value:'en_curso',text:'En curso',selected:p.estado==='en_curso'}),
+          el('option',{value:'hecho',text:'Hecho',selected:p.estado==='hecho'})
+        ]);
+        var txt=el('textarea',{id:txtId,placeholder:'Escribe aquí tu entregable',onblur:function(){
+          sb.from('entregables').upsert({user_id:perfil.id,modulo:m.n,contenido:{texto:txt.value},updated_at:new Date().toISOString()},{onConflict:'user_id,modulo'}).then(function(r){
+            if(r.error) resumen.textContent='No se ha guardado tu entregable. Revisa la conexión.';
+          });
+        }});
+        txt.value=(e&&e.contenido&&e.contenido.texto)||'';
+        cuerpo.appendChild(el('label',{for:selId,text:'Estado del módulo '+m.n}));
+        cuerpo.appendChild(sel);
+        cuerpo.appendChild(el('label',{for:txtId,text:'Tu entregable'}));
+        cuerpo.appendChild(txt);
+        det.appendChild(cuerpo);
+        lista.appendChild(det);
+      });
+      nodos.push(lista);
+    }
+    nodos.push(el('section',{class:'card rosa','aria-labelledby':'datos'},[
+      el('h2',{id:'datos',text:'Tus datos'}),
+      el('p',{text:'Puedes descargar en cualquier momento todo lo que has guardado en tu academia.'}),
+      el('div',{class:'acciones'},[el('button',{class:'btn sec',text:'Exportar mis datos',onclick:function(){ exportarMios(perfil); }})])
+    ]));
+    pantalla(nodos);
+    setSalir();
+  }
+
+  function exportarMios(perfil){
+    Promise.all([
+      sb.from('profiles').select('email,nombre,acceso_hasta,estado').eq('id',perfil.id).single(),
+      sb.from('consentimientos').select('tipo,version,aceptado,created_at').eq('user_id',perfil.id),
+      sb.from('auditorias').select('respuestas,arquetipo,updated_at').eq('user_id',perfil.id),
+      sb.from('progreso').select('modulo,estado,updated_at').eq('user_id',perfil.id),
+      sb.from('entregables').select('modulo,contenido,updated_at').eq('user_id',perfil.id)
+    ]).then(function(r){
+      descargar('mis-datos-academia.json',{perfil:r[0].data,consentimientos:r[1].data,auditoria:r[2].data,progreso:r[3].data,entregables:r[4].data});
+    });
+  }
+
+  // ---------- Vista previa de módulos (solo lectura, para la administradora) ----------
+  function pantallaVistaPrevia(){
+    pantalla([el('h1',{html:'Vista previa de <em class="acento">módulos</em>'}), el('p',{class:'muted',text:'Cargando…'})]);
+    setSalir();
+    sb.from('modulos_contenido').select('n,t,fase,tiempo,obj,ej,ficha,video_url,recursos').order('n').then(function(r){
+      var nodos=[
+        el('h1',{html:'Vista previa de <em class="acento">módulos</em>'}),
+        el('section',{class:'card'},[el('p',{class:'aviso',text:'Vista previa: solo puedes leer el contenido. No se guarda ningún estado ni entregable.'})]),
+        el('div',{class:'acciones'},[el('button',{class:'btn sec',text:'Volver al panel',onclick:function(){ pantallaAdmin(); }})])
+      ];
+      if(r.error){
+        nodos.splice(1,0,error('No se han podido cargar los módulos.'));
+      } else {
+        var lista=el('section',{class:'card','aria-label':'Módulos'});
+        (r.data||[]).forEach(function(m){
+          var det=el('details',{class:'modulo'+(m.n%2?' rosa':''),id:'vp'+m.n});
+          det.appendChild(el('summary',{},[
+            el('span',{class:'fase',text:'Módulo '+m.n+' · '+m.fase}),
+            el('span',{class:'tit',text:m.t}),
+            el('span',{class:'mas',text:'Mostrar más'})
+          ]));
+          var cuerpo=el('div',{class:'cuerpo'});
+          cuerpo.appendChild(el('p',{text:m.obj||''}));
+          cuerpo.appendChild(el('p',{class:'muted',text:m.tiempo||''}));
+          if(m.ficha){ cuerpo.appendChild(md(m.ficha)); }
+          else { cuerpo.appendChild(el('h4',{text:'Ejercicios'})); cuerpo.appendChild(el('p',{text:m.ej||'Próximamente.'})); }
+          if(m.video_url && esHttps(m.video_url)){
+            cuerpo.appendChild(el('p',{},[el('a',{href:m.video_url,target:'_blank',rel:'noopener',text:'Ver el vídeo del módulo'})]));
+          }
+          det.appendChild(cuerpo);
+          lista.appendChild(det);
+        });
+        nodos.splice(2,0,lista);
+      }
+      pantalla(nodos);
+      setSalir();
+    });
+  }
+
+  // ---------- Panel de administradora ----------
+  function pantallaAdmin(){
+    var contenedor=el('section',{class:'card'},[
+      el('h2',{text:'Alumnas'}),
+      el('p',{class:'muted',text:'Solo tú ves este panel. Los datos personales se borran únicamente cuando lo confirmas aquí.'}),
+      el('div',{class:'acciones'},[el('button',{class:'btn sec',text:'Vista previa de módulos',onclick:function(){ pantallaVistaPrevia(); }})])
+    ]);
+    var tabla=el('div',{class:'tabla-wrap'});
+    contenedor.appendChild(tabla);
+    pantalla([el('h1',{html:'Panel de <em class="acento">academia</em>'}),contenedor]);
+    sb.rpc('resumen_alumnas').then(function(r){
+      if(r.error){ tabla.appendChild(error('No se han podido cargar las alumnas.')); return; }
+      if(!r.data.length){ tabla.appendChild(el('p',{class:'muted',text:'Todavía no hay alumnas.'})); return; }
+      var cuerpo=el('tbody');
+      r.data.forEach(function(a){
+        var dias=a.acceso_hasta?diasRestantes(a.acceso_hasta):0;
+        cuerpo.appendChild(el('tr',{},[
+          el('td',{text:a.email}),
+          el('td',{text:a.estado}),
+          el('td',{text:String(dias)}),
+          el('td',{text:a.modulos_hechos+' / '+TOTAL_MODULOS}),
+          el('td',{},[
+            el('button',{class:'btn sec',text:'Exportar',onclick:function(){ exportarAlumna(a.id); }}),
+            el('button',{class:'btn sec',text:a.cierre_listo?'Cierre listo':'Marcar cierre',onclick:function(){
+              sb.from('profiles').update({cierre_listo:true,estado:'completada'}).eq('id',a.id).then(function(){ pantallaAdmin(); });
+            }}),
+            el('button',{class:'btn peligro',text:'Autorizar borrado',onclick:function(){
+              if(!confirm('¿Borrar todos los datos personales de '+a.email+'? Esta acción no se puede deshacer.')) return;
+              sb.rpc('borrar_alumna',{p_user:a.id}).then(function(){ pantallaAdmin(); });
+            }})
+          ])
+        ]));
+      });
+      tabla.appendChild(el('table',{},[
+        el('thead',{},[el('tr',{},['Correo','Estado','Días','Módulos','Acciones'].map(function(t){return el('th',{text:t,scope:'col'});}))]),
+        cuerpo
+      ]));
+    });
+    setSalir();
+  }
+
+  function exportarAlumna(id){
+    Promise.all([
+      sb.from('profiles').select('email,nombre,acceso_hasta,estado').eq('id',id).single(),
+      sb.from('consentimientos').select('tipo,version,aceptado,created_at').eq('user_id',id),
+      sb.from('auditorias').select('respuestas,arquetipo,updated_at').eq('user_id',id),
+      sb.from('progreso').select('modulo,estado,updated_at').eq('user_id',id),
+      sb.from('entregables').select('modulo,contenido,updated_at').eq('user_id',id)
+    ]).then(function(r){
+      descargar('alumna-'+id.slice(0,8)+'.json',{perfil:r[0].data,consentimientos:r[1].data,auditoria:r[2].data,progreso:r[3].data,entregables:r[4].data});
+    });
+  }
+
+  // ---------- Arranque ----------
+  function arrancar(){
+    sb.auth.getSession().then(function(s){
+      var sesion=s.data&&s.data.session;
+      if(!sesion){ pantallaLogin(); return; }
+      sb.from('profiles').select('*').eq('id',sesion.user.id).single().then(function(r){
+        var perfil=r.data;
+        if(!perfil){ pantallaLogin('Tu cuenta todavía no está activada. Escribe a Silvia.'); sb.auth.signOut(); return; }
+        if(perfil.role==='admin'){ pantallaAdmin(); return; }
+        if(perfil.debe_cambiar_clave){ pantallaClave(perfil); return; }
+        sb.from('consentimientos').select('tipo,aceptado,version').eq('user_id',perfil.id).eq('version',CONSENT_VERSION).then(function(c){
+          var tiene=(c.data||[]).some(function(x){return x.tipo==='tratamiento'&&x.aceptado;}) && (c.data||[]).some(function(x){return x.tipo==='datos_sensibles'&&x.aceptado;});
+          if(!tiene){ pantallaConsentimiento(perfil); return; }
+          sb.from('auditorias').select('user_id').eq('user_id',perfil.id).maybeSingle().then(function(au){
+            if(au.error){ pantalla([error('No se ha podido cargar tu academia. Recarga la página.')]); return; }
+            // Sin auditoría, la única pantalla disponible es la auditoría: no se carga ningún contenido
+            if(!au.data){ pantallaAuditoria(perfil); return; }
+            Promise.all([
+              sb.from('progreso').select('modulo,estado').eq('user_id',perfil.id),
+              sb.from('entregables').select('modulo,contenido').eq('user_id',perfil.id),
+              sb.from('modulos_contenido').select('n,t,fase,tiempo,obj,ej,ficha,video_url,recursos').order('n')
+            ]).then(function(x){
+              if(x[2].error){ pantalla([error('No se han podido cargar los módulos. Recarga la página.')]); setSalir(); return; }
+              pantallaAlumna(perfil,x[0].data||[],x[1].data||[],x[2].data||[]);
+            });
+          });
+        });
+      });
+    });
+  }
+
+  arrancar();
+})();
+</script>
+</body>
+</html>
