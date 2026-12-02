@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Campus WorkVibeSilvia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  :root{--rojo:#2A0E11;--rosa:#F6DADC;--fondo:#FFF9F9;--blanco:#FFFFFF;--texto:#2A0E11;--suave:#5A3A3E}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.6 "Hanken Grotesk",system-ui,sans-serif;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .wrap{max-width:880px;margin:0 auto}
+  h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0 0 10px}
+  h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.02em;margin-top:28px}
+  h2{font-size:clamp(22px,3.5vw,30px);margin-top:4px}
+  h3{font-size:18px;margin-top:14px}
+  p{margin:0 0 12px}
+  .muted{color:var(--suave);font-size:14px}
+  em.acento{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;color:var(--rojo);font-size:1.08em;background:linear-gradient(transparent 58%,#F6DADC 58%);padding:0 .08em}
+  .marca{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:18px;margin-top:20px}
+  .marca em{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-style:italic}
+  .card{background:var(--blanco);border-radius:22px;padding:clamp(20px,4vw,36px);margin:16px 0}
+  .card.granate{background:var(--rojo);color:var(--rosa)}
+  .card.granate p,.card.granate h2,.card.granate h3,.card.granate label{color:var(--rosa)}
+  .aviso{background:var(--rosa);border-radius:16px;padding:14px 16px;margin:12px 0;font-size:15px}
+  .error{background:#F6DADC;color:#7A1020;border-radius:16px;padding:12px 16px;margin:12px 0;font-size:15px;font-weight:600}
+  label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+  input[type=email],input[type=password],input[type=text],select,textarea{width:100%;font:inherit;font-size:15px;padding:11px 12px;border-radius:12px;border:0;background:var(--rosa);color:var(--texto);min-width:0}
+  textarea{min-height:90px;resize:vertical}
+  .opc{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:15px}
+  .opc input{accent-color:var(--rojo);margin-top:4px;flex:0 0 auto}
+  .btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--rojo);color:var(--rosa);display:inline-block;margin-top:10px}
+  .btn.sec{background:transparent;color:var(--rojo);border:1.5px solid var(--rojo)}
+  .card.granate .btn.sec{color:var(--rosa);border-color:var(--rosa)}
+  .btn.peligro{background:#7A1020;color:#fff}
+  .btn:disabled{opacity:.5;cursor:default}
+  .acciones{display:flex;flex-wrap:wrap;gap:10px}
+  .modulo{border-top:1px solid #F6DADC;padding:16px 0}
+  .modulo:first-child{border-top:0}
+  .modulo .fase{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--suave)}
+  .modulo select{max-width:240px;margin-top:6px}
+  .modulo textarea{margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #F6DADC;vertical-align:top}
+  th{font-weight:700;color:var(--suave)}
+  .tabla-wrap{overflow-x:auto}
+  .barra{height:12px;background:var(--rosa);border-radius:999px;overflow:hidden;margin:8px 0}
+  .barra span{display:block;height:100%;background:var(--rojo)}
+  [hidden]{display:none!important}
+  .pie{font-size:13px;color:var(--suave);margin-top:28px}
+  .pie a{color:var(--rojo)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="marca">Campus <em>WorkVibeSilvia</em></div>
+  <div id="app"><p class="muted">Cargando…</p></div>
+  <p class="pie">Academia WorkVibeSilvia · Tus datos solo los ven tú y Silvia. <span id="salir"></span></p>
+</div>
+
+<script>
+(function(){
+  var SUPABASE_URL='https://iuwfsqxskykphtsnxecu.supabase.co';
+  var SUPABASE_KEY='sb_publishable_P2RNFlumUYlkm6BDmvk5gA_Ud3MuJpb';
+  var MODULOS=[{"n": 0, "t": "Auditoría inicial", "fase": "Inicio", "tiempo": "Unos 5 minutos", "obj": "Entender tu punto de partida y recibir un recorrido propio.", "ent": "Un recorrido confirmado y tu primer paso."}, {"n": 1, "t": "Inventario de logros y evidencias", "fase": "Diagnóstico", "tiempo": "Vídeo 10–12 min · práctica 35–45 min", "obj": "Reconocer lo que sabes hacer y demostrarlo.", "ent": "Inventario con evidencias, competencias y fuentes."}, {"n": 2, "t": "Rueda de decisiones profesionales", "fase": "Diagnóstico", "tiempo": "Vídeo 8–10 min · práctica 20 min", "obj": "Identificar qué debe cambiar y qué condiciones quieres proteger.", "ent": "Mapa de prioridades con tres criterios y tus límites."}, {"n": 3, "t": "Objetivo profesional y mercado frente a competencias", "fase": "Diagnóstico", "tiempo": "Vídeo 12 min · práctica 40–50 min", "obj": "Elegir puestos viables y detectar tus brechas.", "ent": "Matriz de objetivos y ofertas, con un objetivo principal y una alternativa."}, {"n": 4, "t": "Prospectiva: cómo cambian las tareas de tu puesto", "fase": "Diagnóstico", "tiempo": "Vídeo 10–12 min · práctica 30 min", "obj": "Entender qué competencias pueden ganar o perder peso.", "ent": "Mapa de tareas, brechas y dos competencias prioritarias."}, {"n": 5, "t": "Tu cuello de botella", "fase": "Diagnóstico", "tiempo": "Vídeo 10 min · práctica 25 min · aplicación 4 semanas", "obj": "Identificar el obstáculo que más limita tu avance.", "ent": "Ficha de experimento: hipótesis, acción, situación inicial, periodo y decisión."}, {"n": 6, "t": "Career Risk: autodiagnóstico orientativo", "fase": "Preparación", "tiempo": "Vídeo 10 min · práctica 20 min", "obj": "Detectar vulnerabilidades profesionales que puedes modificar.", "ent": "Radar de tus ocho dimensiones y plan de mejora, con fecha."}, {"n": 7, "t": "CV orientado a resultados", "fase": "Preparación", "tiempo": "Vídeo 12–15 min · práctica 45–60 min", "obj": "Comunicar lo que aportas, no solo lo que hiciste.", "ent": "CV maestro y checklist de calidad."}, {"n": 8, "t": "CV adaptado a una oferta", "fase": "Preparación", "tiempo": "Vídeo 10 min · práctica 35–45 min", "obj": "Demostrar tu encaje real con una vacante.", "ent": "CV específico y matriz requisito–evidencia."}, {"n": 9, "t": "LinkedIn: titular, extracto y visibilidad", "fase": "Preparación", "tiempo": "Vídeo 12 min · práctica 30–40 min", "obj": "Que tu perfil se entienda para el público que te interesa.", "ent": "Perfil actualizado, o un borrador equivalente si LinkedIn no es clave en tu sector."}, {"n": 10, "t": "Búsqueda con método y canales", "fase": "Preparación", "tiempo": "Vídeo 12 min · práctica 35 min · revisión semanal", "obj": "Organizar una actividad sostenible y que puedas medir.", "ent": "Plan semanal y panel de seguimiento."}, {"n": 11, "t": "Red de contactos y conversaciones", "fase": "Preparación", "tiempo": "Vídeo 10 min · práctica 20 min · aplicación 2 semanas", "obj": "Crear relaciones profesionales útiles sin pedir favores a lo loco.", "ent": "Mapa de red, mensajes y registro de conversaciones."}, {"n": 12, "t": "Contextos especiales y formatos de selección", "fase": "Estrategia y aprendizaje", "tiempo": "Vídeo 12 min · práctica 30–45 min", "obj": "Adaptar tu estrategia, tu relato y tu práctica a tu situación real.", "ent": "Relato breve y simulación o caso resuelto."}, {"n": 13, "t": "IA con criterio: tiempo, calidad y privacidad", "fase": "Estrategia y aprendizaje", "tiempo": "Vídeo 12 min · práctica 30 min · aplicación 1 semana", "obj": "Usar herramientas sin delegar tu juicio ni comprometer datos.", "ent": "Registro comparativo y tus reglas personales de uso."}, {"n": 14, "t": "Formación con criterio y evidencia", "fase": "Estrategia y aprendizaje", "tiempo": "Vídeo 10 min · práctica 30 min", "obj": "Invertir tu aprendizaje en las brechas que importan.", "ent": "Plan de aprendizaje de hasta tres meses y un proyecto que puedas demostrar."}, {"n": 15, "t": "Gestión de la búsqueda y revisión de indicadores", "fase": "Estrategia y aprendizaje", "tiempo": "Vídeo 10 min · revisión semanal de 20 min", "obj": "Sostener el proceso y corregirlo según las señales.", "ent": "Registro semanal y ficha de ajuste."}, {"n": 16, "t": "Estrategia profesional a dos o tres años", "fase": "Estrategia y aprendizaje", "tiempo": "Vídeo 12 min · práctica 35–40 min", "obj": "Preparar alternativas por si cambian el mercado o tus prioridades.", "ent": "Mapa de escenarios, acciones y señales."}, {"n": 17, "t": "Historias STAR y simulación", "fase": "Proceso de selección", "tiempo": "Vídeo 12 min · práctica 40 min", "obj": "Responder con ejemplos claros y relevantes.", "ent": "Banco de historias y rúbrica de simulación."}, {"n": 18, "t": "Preguntas difíciles y cribado inicial", "fase": "Proceso de selección", "tiempo": "Vídeo 12 min · práctica 35–45 min", "obj": "Responder con honestidad y criterio bajo presión.", "ent": "Banco de respuestas y registro de dos simulaciones."}, {"n": 19, "t": "Seguimiento tras la entrevista", "fase": "Proceso de selección", "tiempo": "Vídeo 8 min · práctica 15–20 min", "obj": "Dar continuidad al proceso sin insistir de forma improductiva.", "ent": "Plantillas adaptables y calendario de próximos pasos."}, {"n": 20, "t": "Oferta, compensación y negociación", "fase": "Proceso de selección", "tiempo": "Vídeo 15 min · práctica 40–50 min", "obj": "Evaluar la oportunidad y negociar con información suficiente.", "ent": "Matriz de compensación total, guion y hoja de decisión."}, {"n": 21, "t": "Preguntas para la empresa y evaluación del encaje", "fase": "Proceso de selección", "tiempo": "Vídeo 8–10 min · práctica 20 min", "obj": "Reunir información para decidir si la oportunidad te conviene.", "ent": "Ficha de preguntas y condiciones por empresa."}, {"n": 22, "t": "Cierre y plan de 30 días", "fase": "Cierre", "tiempo": "Vídeo 10 min · práctica 40 min", "obj": "Integrar lo aprendido en un plan que puedas reutilizar.", "ent": "Tu Cuaderno de Carrera actualizado y tu plan de 30 días."}];
+  var CONSENT_VERSION='2026-12-v1';
+  var TEXTOS={
+    tratamiento:'Acepto que Academia WorkVibeSilvia trate mis datos (correo, nombre, respuestas de la auditoría, progreso y entregables) para prestarme el servicio de la academia durante 30 días.',
+    datos_sensibles:'Acepto que se traten datos sobre mi situación personal y emocional que comparto en la auditoría (por ejemplo, bloqueos o ansiedad ante entrevistas) para adaptar mi recorrido. Puedo retirar este consentimiento en cualquier momento.',
+    agregados:'Acepto que, al cerrar mi academia, mis datos se conviertan en cifras anónimas, sin nombre ni respuestas, para mejorar la academia. (Opcional)'
+  };
+  var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  var app=document.getElementById('app');
+  var salir=document.getElementById('salir');
+
+  function el(tag,attrs,children){
+    var e=document.createElement(tag);
+    if(attrs) Object.keys(attrs).forEach(function(k){
+      if(k==='text') e.textContent=attrs[k];
+      else if(k==='html') e.innerHTML=attrs[k];
+      else if(k.indexOf('on')===0) e.addEventListener(k.slice(2),attrs[k]);
+      else if(attrs[k]===true) e.setAttribute(k,'');
+      else if(attrs[k]!==false && attrs[k]!=null) e.setAttribute(k,attrs[k]);
+    });
+    (children||[]).forEach(function(c){ if(c) e.appendChild(c); });
+    return e;
+  }
+  function pantalla(nodos){ app.innerHTML=''; nodos.forEach(function(n){ app.appendChild(n); }); }
+  function error(msg){ return el('div',{class:'error',text:msg}); }
+  function diasRestantes(fecha){ return Math.max(0,Math.ceil((new Date(fecha)-new Date())/86400000)); }
+  function descargar(nombre,obj){
+    var blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+    var a=el('a',{href:URL.createObjectURL(blob),download:nombre});
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  // ---------- Entrada ----------
+  function pantallaLogin(msg){
+    var email=el('input',{type:'email',id:'l-email',autocomplete:'username',required:true});
+    var clave=el('input',{type:'password',id:'l-clave',autocomplete:'current-password',required:true});
+    var boton=el('button',{class:'btn',type:'submit',text:'Entrar'});
+    var form=el('form',{onsubmit:function(e){
+      e.preventDefault(); boton.disabled=true;
+      sb.auth.signInWithPassword({email:email.value.trim(),password:clave.value}).then(function(r){
+        boton.disabled=false;
+        if(r.error){ pantallaLogin('No hemos podido entrar. Revisa el correo y la contraseña.'); return; }
+        arrancar();
+      });
+    }},[
+      el('label',{for:'l-email',text:'Correo electrónico'}), email,
+      el('label',{for:'l-clave',text:'Contraseña'}), clave,
+      el('div',{class:'acciones'},[boton])
+    ]);
+    pantalla([
+      el('h1',{html:'Entra en tu <em class="acento">academia</em>'}),
+      el('section',{class:'card'},[
+        el('p',{text:'Usa el correo que indicaste y la contraseña que te ha dado Silvia. En tu primer acceso te pediremos cambiarla.'}),
+        msg?error(msg):null, form
+      ])
+    ]);
+    salir.textContent='';
+  }
+
+  // ---------- Cambio de contraseña obligatorio ----------
+  function pantallaClave(perfil){
+    var nueva=el('input',{type:'password',id:'n-clave',autocomplete:'new-password',required:true});
+    var repite=el('input',{type:'password',id:'n-repite',autocomplete:'new-password',required:true});
+    var boton=el('button',{class:'btn',type:'submit',text:'Guardar y continuar'});
+    var form=el('form',{onsubmit:function(e){
+      e.preventDefault();
+      var v=nueva.value;
+      var nombre=(perfil.nombre||'').toLowerCase();
+      var fallo=null;
+      if(v.length<10) fallo='La contraseña debe tener al menos 10 caracteres.';
+      else if(v!==repite.value) fallo='Las dos contraseñas no coinciden.';
+      else if(nombre && nombre.length>2 && v.toLowerCase().indexOf(nombre)>-1) fallo='La contraseña no puede contener tu nombre.';
+      else if(/\d{4}/.test(v) && /(19|20)\d{2}/.test(v)) fallo='Evita incluir años o fechas en la contraseña.';
+      if(fallo){ pantallaClave(perfil); app.querySelector('form').insertBefore(error(fallo),app.querySelector('form').firstChild); return; }
+      boton.disabled=true;
+      sb.auth.updateUser({password:v}).then(function(r){
+        if(r.error){ boton.disabled=false; pantallaClave(perfil); return; }
+        sb.from('profiles').update({debe_cambiar_clave:false}).eq('id',perfil.id).then(function(){ arrancar(); });
+      });
+    }},[
+      el('label',{for:'n-clave',text:'Nueva contraseña (mínimo 10 caracteres)'}), nueva,
+      el('label',{for:'n-repite',text:'Repítela'}), repite,
+      el('div',{class:'acciones'},[boton])
+    ]);
+    pantalla([el('h1',{html:'Elige tu <em class="acento">contraseña</em>'}), el('section',{class:'card'},[el('p',{text:'Por seguridad, tu contraseña inicial tiene que cambiarse ahora. Solo tú la conocerás.'}), form])]);
+  }
+
+  // ---------- Consentimiento ----------
+  function pantallaConsentimiento(perfil){
+    var inputs={};
+    var lista=['tratamiento','datos_sensibles','agregados'].map(function(t){
+      var c=el('input',{type:'checkbox',id:'c-'+t});
+      inputs[t]=c;
+      return el('div',{class:'opc'},[c,el('label',{for:'c-'+t,text:TEXTOS[t],style:'font-weight:400;margin:0'})]);
+    });
+    var msg=el('p',{class:'muted'});
+    var boton=el('button',{class:'btn',type:'button',text:'Continuar',onclick:function(){
+      if(!inputs.tratamiento.checked||!inputs.datos_sensibles.checked){
+        msg.textContent='Para usar la academia necesitamos que aceptes los dos primeros consentimientos. El tercero es opcional.'; msg.className='error'; return;
+      }
+      boton.disabled=true;
+      var filas=['tratamiento','datos_sensibles','agregados'].map(function(t){
+        return {user_id:perfil.id,tipo:t,version:CONSENT_VERSION,aceptado:inputs[t].checked};
+      });
+      sb.from('consentimientos').insert(filas).then(function(r){
+        if(r.error){ boton.disabled=false; msg.textContent='No se han podido guardar tus respuestas. Inténtalo de nuevo.'; msg.className='error'; return; }
+        arrancar();
+      });
+    }});
+    pantalla([el('h1',{html:'Antes de <em class="acento">empezar</em>'}),
+      el('section',{class:'card'},[
+        el('p',{text:'Tus datos se usan solo para tu academia y tienen fecha de cierre. Puedes exportarlos antes de que se cierre el acceso y pedir su borrado.'}),
+        el('div',{}, lista), msg, el('div',{class:'acciones'},[boton])
+      ])
+    ]);
+  }
+
+  // ---------- Espacio de la alumna ----------
+  function pantallaAlumna(perfil, progreso, entregables, auditoria){
+    var hechos=progreso.filter(function(p){return p.estado==='hecho';}).length;
+    var pct=Math.round(hechos/MODULOS.length*100);
+    var dias=diasRestantes(perfil.acceso_hasta);
+    var cerrado = perfil.estado!=='activa' || new Date(perfil.acceso_hasta)<=new Date();
+    var nodos=[
+      el('h1',{html:'Hola, <em class="acento">'+(perfil.nombre||'bienvenida')+'</em>'}),
+      el('section',{class:'card'},[
+        el('h2',{text:'Tu avance'}),
+        el('p',{text: cerrado ? 'Tu acceso a la academia ha finalizado. Puedes exportar tus datos desde aquí.' : 'Te quedan '+dias+' días de academia.'}),
+        el('div',{class:'barra'},[el('span',{style:'width:'+pct+'%'})]),
+        el('p',{class:'muted',text:hechos+' de '+MODULOS.length+' módulos completados'})
+      ])
+    ];
+    if(!cerrado){
+      var lista=el('section',{class:'card'},[el('h2',{text:'Tus módulos'}),el('p',{class:'muted',text:'Marca tu estado y escribe tu entregable. Se guarda al salir de cada casilla.'})]);
+      MODULOS.forEach(function(m){
+        var p=progreso.find(function(x){return x.modulo===m.n;})||{estado:'pendiente'};
+        var e=entregables.find(function(x){return x.modulo===m.n;});
+        var sel=el('select',{onchange:function(){
+          sb.from('progreso').upsert({user_id:perfil.id,modulo:m.n,estado:sel.value,updated_at:new Date().toISOString()}).then(function(){ arrancar(); });
+        }},[
+          el('option',{value:'pendiente',text:'Pendiente',selected:p.estado==='pendiente'}),
+          el('option',{value:'en_curso',text:'En curso',selected:p.estado==='en_curso'}),
+          el('option',{value:'hecho',text:'Hecho',selected:p.estado==='hecho'})
+        ]);
+        var txt=el('textarea',{placeholder:'Tu entregable: '+m.ent,onblur:function(){
+          sb.from('entregables').upsert({user_id:perfil.id,modulo:m.n,contenido:{texto:txt.value},updated_at:new Date().toISOString()},{onConflict:'user_id,modulo'});
+        }});
+        txt.value=e&&e.contenido&&e.contenido.texto||'';
+        lista.appendChild(el('div',{class:'modulo'},[
+          el('div',{class:'fase',text:'Módulo '+m.n+' · '+m.fase}),
+          el('h3',{text:m.t}), el('p',{class:'muted',text:m.obj}),
+          sel, txt
+        ]));
+      });
+      nodos.push(lista);
+    }
+    nodos.push(el('section',{class:'card'},[
+      el('h2',{text:'Tus datos'}),
+      el('p',{text:'Puedes descargar en cualquier momento todo lo que has guardado en tu academia.'}),
+      el('div',{class:'acciones'},[el('button',{class:'btn sec',text:'Exportar mis datos',onclick:function(){ exportarMios(perfil); }})])
+    ]));
+    pantalla(nodos);
+    salir.innerHTML='';
+    salir.appendChild(el('button',{class:'btn sec',text:'Salir',onclick:function(){ sb.auth.signOut().then(function(){ pantallaLogin(); }); }}));
+  }
+
+  function exportarMios(perfil){
+    Promise.all([
+      sb.from('profiles').select('email,nombre,acceso_hasta,estado').eq('id',perfil.id).single(),
+      sb.from('consentimientos').select('tipo,version,aceptado,created_at').eq('user_id',perfil.id),
+      sb.from('auditorias').select('respuestas,arquetipo,updated_at').eq('user_id',perfil.id),
+      sb.from('progreso').select('modulo,estado,updated_at').eq('user_id',perfil.id),
+      sb.from('entregables').select('modulo,contenido,updated_at').eq('user_id',perfil.id)
+    ]).then(function(r){
+      descargar('mis-datos-academia.json',{perfil:r[0].data,consentimientos:r[1].data,auditoria:r[2].data,progreso:r[3].data,entregables:r[4].data});
+    });
+  }
+
+  // ---------- Panel de administradora ----------
+  function pantallaAdmin(){
+    var contenedor=el('section',{class:'card'},[el('h2',{text:'Alumnas'}),el('p',{class:'muted',text:'Solo tú ves este panel. Los datos personales se borran únicamente cuando lo confirmas aquí.'})]);
+    var tabla=el('div',{class:'tabla-wrap'});
+    contenedor.appendChild(tabla);
+    pantalla([el('h1',{html:'Panel de <em class="acento">academia</em>'}),contenedor]);
+    sb.rpc('resumen_alumnas').then(function(r){
+      if(r.error){ tabla.appendChild(error('No se han podido cargar las alumnas.')); return; }
+      if(!r.data.length){ tabla.appendChild(el('p',{class:'muted',text:'Todavía no hay alumnas.'})); return; }
+      var cuerpo=el('tbody');
+      r.data.forEach(function(a){
+        var dias=a.acceso_hasta?diasRestantes(a.acceso_hasta):0;
+        cuerpo.appendChild(el('tr',{},[
+          el('td',{text:a.email}),
+          el('td',{text:a.estado}),
+          el('td',{text:String(dias)}),
+          el('td',{text:a.modulos_hechos+' / '+MODULOS.length}),
+          el('td',{},[
+            el('button',{class:'btn sec',text:'Exportar',onclick:function(){ exportarAlumna(a.id,a.email); }}),
+            el('button',{class:'btn sec',text:a.cierre_listo?'Cierre listo':'Marcar cierre',onclick:function(){
+              sb.from('profiles').update({cierre_listo:true,estado:'completada'}).eq('id',a.id).then(function(){ pantallaAdmin(); });
+            }}),
+            el('button',{class:'btn peligro',text:'Autorizar borrado',onclick:function(){
+              if(!confirm('¿Borrar todos los datos personales de '+a.email+'? Esta acción no se puede deshacer.')) return;
+              sb.rpc('borrar_alumna',{p_user:a.id}).then(function(){ pantallaAdmin(); });
+            }})
+          ])
+        ]));
+      });
+      tabla.appendChild(el('table',{},[
+        el('thead',{},[el('tr',{},['Correo','Estado','Días','Módulos','Acciones'].map(function(t){return el('th',{text:t});}))]),
+        cuerpo
+      ]));
+    });
+    salir.innerHTML='';
+    salir.appendChild(el('button',{class:'btn sec',text:'Salir',onclick:function(){ sb.auth.signOut().then(function(){ pantallaLogin(); }); }}));
+  }
+
+  function exportarAlumna(id,email){
+    Promise.all([
+      sb.from('profiles').select('email,nombre,acceso_hasta,estado').eq('id',id).single(),
+      sb.from('consentimientos').select('tipo,version,aceptado,created_at').eq('user_id',id),
+      sb.from('auditorias').select('respuestas,arquetipo,updated_at').eq('user_id',id),
+      sb.from('progreso').select('modulo,estado,updated_at').eq('user_id',id),
+      sb.from('entregables').select('modulo,contenido,updated_at').eq('user_id',id)
+    ]).then(function(r){
+      descargar('alumna-'+id.slice(0,8)+'.json',{perfil:r[0].data,consentimientos:r[1].data,auditoria:r[2].data,progreso:r[3].data,entregables:r[4].data});
+    });
+  }
+
+  // ---------- Arranque ----------
+  function arrancar(){
+    sb.auth.getSession().then(function(s){
+      var sesion=s.data&&s.data.session;
+      if(!sesion){ pantallaLogin(); return; }
+      sb.from('profiles').select('*').eq('id',sesion.user.id).single().then(function(r){
+        var perfil=r.data;
+        if(!perfil){ pantallaLogin('Tu cuenta todavía no está activada. Escribe a Silvia.'); sb.auth.signOut(); return; }
+        if(perfil.role==='admin'){ pantallaAdmin(); return; }
+        if(perfil.debe_cambiar_clave){ pantallaClave(perfil); return; }
+        sb.from('consentimientos').select('tipo,aceptado,version').eq('user_id',perfil.id).eq('version',CONSENT_VERSION).then(function(c){
+          var tiene=(c.data||[]).some(function(x){return x.tipo==='tratamiento'&&x.aceptado;}) && (c.data||[]).some(function(x){return x.tipo==='datos_sensibles'&&x.aceptado;});
+          if(!tiene){ pantallaConsentimiento(perfil); return; }
+          Promise.all([
+            sb.from('progreso').select('modulo,estado').eq('user_id',perfil.id),
+            sb.from('entregables').select('modulo,contenido').eq('user_id',perfil.id),
+            sb.from('auditorias').select('arquetipo').eq('user_id',perfil.id).maybeSingle()
+          ]).then(function(x){ pantallaAlumna(perfil,x[0].data||[],x[1].data||[],x[2].data); });
+        });
+      });
+    });
+  }
+
+  arrancar();
+})();
+</script>
+</body>
+</html>
